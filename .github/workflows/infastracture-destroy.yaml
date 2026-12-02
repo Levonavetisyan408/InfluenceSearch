@@ -46,3 +46,17 @@ jobs:
                 echo "Could not delete $SG_NAME. It may still have dependencies."
             done
           done
+
+      - name: Delete remaining target groups
+        working-directory: .
+        run: |
+          TG_ARNS=$(aws elbv2 describe-target-groups \
+            --query "TargetGroups[?starts_with(TargetGroupName, 'influence-search')].TargetGroupArn" \
+            --output text)
+
+          for TG_ARN in $TG_ARNS; do
+            echo "Deleting target group: $TG_ARN"
+            aws elbv2 delete-target-group \
+              --target-group-arn "$TG_ARN" || \
+              echo "Could not delete target group. Check its dependencies."
+          done
