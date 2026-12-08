@@ -23,7 +23,6 @@ def record_visitor():
             Data(request).save_visitor()
             session["visitor_recorded"] = True
         except Exception as error:
-            # A database outage should not make the website unavailable.
             app.logger.exception("Could not save website visitor: %s", error)
 
 
@@ -51,21 +50,17 @@ def home():
 @app.route("/email", methods=["GET", "POST"])
 def error():
     if request.method == "POST":
-        # The submitted email is not stored in the database.
         return render_template("red.html")
 
     return render_template("error_traffic.html")
-
 
 @app.route("/about")
 def about():
     return render_template("about.html")
 
-
 @app.route("/benefits")
 def benefits():
     return render_template("benefits.html")
-
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=1900)
