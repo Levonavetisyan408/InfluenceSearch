@@ -14,7 +14,7 @@ app.config.update(
 
 
 @app.before_request
-def record_visitor():.
+def record_visitor():
     if request.endpoint == "static":
         return
 

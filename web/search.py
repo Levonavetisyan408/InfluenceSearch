@@ -1,10 +1,11 @@
+import os
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
 
 class Search:
     def __init__(self):
-        self.DEVELOPER_KEY = ""  # Your YouTube Data API v3 key
+        self.DEVELOPER_KEY = os.getenv("YOUTUBE_API_KEY")
         self.YOUTUBE_API_SERVICE_NAME = "youtube"
         self.YOUTUBE_API_VERSION = "v3"
 
