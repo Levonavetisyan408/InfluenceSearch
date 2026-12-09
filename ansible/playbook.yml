@@ -8,6 +8,19 @@
     docker_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
 
   tasks:
+    - name: Check required secrets are set
+      ansible.builtin.assert:
+        that:
+          - lookup('env', item) | length > 0
+        fail_msg: "Missing environment variable {{ item }}"
+      loop:
+        - MONGO_URI
+        - YOUTUBE_API_KEY
+      delegate_to: localhost
+      become: false
+      run_once: true
+      no_log: true
+
     - name: Update apt cache
       ansible.builtin.apt:
         update_cache: true
@@ -78,6 +91,17 @@
         dest: "{{ repo_dest }}"
         version: main
         update: true
+
+    - name: Create .env file
+      ansible.builtin.copy:
+        dest: "{{ repo_dest }}/.env"
+        owner: ubuntu
+        group: ubuntu
+        mode: "0600"
+        content: |
+          MONGO_URI="{{ lookup('env', 'MONGO_URI') }}"
+          YOUTUBE_API_KEY="{{ lookup('env', 'YOUTUBE_API_KEY') }}"
+      no_log: true
 
     - name: Start (or update) the stack
       ansible.builtin.command:
