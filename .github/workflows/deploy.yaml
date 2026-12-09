@@ -48,6 +48,9 @@ jobs:
         run: ansible-inventory -i ansible/aws_ec2.yml --graph
 
       - name: Run Ansible playbook
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           ansible-playbook \
             -i ansible/aws_ec2.yml \
